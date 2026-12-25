@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101326">
+<title>Christmas English Battle</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0d1224;--panel:#171f38;--gold:#ffd477;--blue:#73d5ff;--green:#5ce5aa;--red:#ff718b;--muted:#aab5d2;--white:#f8f9ff}
+body{margin:0;min-height:100vh;color:var(--white);font-family:Arial,sans-serif;background:radial-gradient(ellipse at 50% -15%,#46517e 0%,transparent 55%),radial-gradient(circle at 100% 80%,#24294d 0%,transparent 40%),var(--bg);overflow-x:hidden}
+button,input{font:inherit}button{border:0;cursor:pointer;color:white;font-weight:800}button:disabled{opacity:.4;cursor:not-allowed}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snowflake{position:absolute;top:-25px;color:#fff;opacity:.65;animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translateY(110vh) rotate(360deg)}}
+#app{position:relative;z-index:1;max-width:760px;margin:auto;padding:15px 13px 45px}
+header{text-align:center;padding:18px 5px 20px}
+.logo{font-size:12px;letter-spacing:4px;color:var(--gold);font-weight:900}
+h1{font-size:clamp(28px,8vw,43px);margin:10px 0;background:linear-gradient(90deg,#fff,#ffdc82,#fff);background-clip:text;color:transparent}
+.subtitle{color:var(--muted);font-size:13px}
+.panel{background:linear-gradient(145deg,#202b49ed,#141c33f2);border:1px solid #ffffff18;border-radius:23px;padding:18px;margin:12px 0;box-shadow:0 14px 35px #0005,inset 0 1px #ffffff0a}
+h2{margin:0 0 14px;font-size:22px}h3{margin:0 0 10px}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+input,select{width:100%;padding:14px;border-radius:13px;border:1px solid #ffffff20;background:#10182e;color:white;outline:none}
+.primary{width:100%;padding:16px;border-radius:15px;margin-top:15px;background:linear-gradient(105deg,#e6a63d,#ffdc83);color:#2a2030;box-shadow:0 7px 20px #e6a63d33}
+.secondary{padding:12px 15px;border-radius:13px;background:#354363}
+.danger{padding:12px 15px;border-radius:13px;background:#78384e}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.hidden{display:none!important}
+.groupGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:8px}
+.groupBtn{padding:15px 5px;border-radius:14px;background:#2b3656;border:1px solid #ffffff15}
+.groupBtn.active{background:#574b72;border-color:var(--gold);color:var(--gold)}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#10182e;border:1px solid #ffffff0d;border-radius:14px;padding:12px;text-align:center}
+.stat strong{display:block;font-size:23px;color:var(--gold)}.stat small{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#10182e;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress>div{height:100%;background:linear-gradient(90deg,#61d9ff,#ffdb78);width:0;transition:width .4s}
+.question{font-size:22px;line-height:1.4;margin:20px 0}
+.options{display:grid;gap:10px}
+.option{padding:15px;border-radius:13px;text-align:left;background:#303d60;border:1px solid #ffffff13;transition:.2s}
+.option:active{transform:scale(.98)}.option.correct{background:#176347;border-color:var(--green)}.option.wrong{background:#71364b;border-color:var(--red)}
+.feedback{min-height:25px;color:var(--gold);font-weight:700;margin-top:12px;line-height:1.5}
+.botline{display:flex;align-items:center;gap:11px;background:#10182e;padding:12px;border-radius:15px;margin:12px 0}
+.botface{font-size:34px}.botline small{display:block;color:var(--muted);margin-top:4px}
+.gameTitle{text-align:center;color:var(--gold);font-size:12px;letter-spacing:3px;font-weight:900;margin-bottom:10px}
+.bigScore{text-align:center;font-size:28px;font-weight:900;margin:12px}
+.arena{background:#10182e;border:1px solid #ffffff10;border-radius:19px;padding:15px;margin-top:14px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:330px;margin:15px auto}
+.cell{aspect-ratio:1;border-radius:16px;background:linear-gradient(145deg,#38476b,#222d4c);font-size:clamp(36px,11vw,55px);color:var(--gold);box-shadow:inset 0 2px 5px #ffffff12,0 5px 12px #0003;transition:transform .2s}
+.cell:active{transform:scale(.94)}.cell:not(:empty){animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.5);opacity:.3}to{transform:scale(1);opacity:1}}
+.memoryTop{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:17px 0}
+.memoryCard{position:relative;aspect-ratio:1;border-radius:15px;background:linear-gradient(145deg,#536c9d,#28395f);border:1px solid #9bbdff33;overflow:hidden;transform-style:preserve-3d;transition:transform .38s,filter .3s;box-shadow:0 7px 14px #0004,inset 0 1px #ffffff25}
+.memoryCard:before{content:"❄";position:absolute;inset:0;display:grid;place-items:center;color:#d8e9ff;font-size:clamp(22px,7vw,33px);text-shadow:0 0 15px #a5d9ff}
+.memoryCard .face{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(25px,8vw,40px);background:linear-gradient(145deg,#64528b,#344c78);opacity:0;transform:rotateY(90deg);transition:.3s}
+.memoryCard.open{transform:rotateY(180deg);border-color:var(--gold)}
+.memoryCard.open:before{opacity:0}.memoryCard.open .face{opacity:1;transform:rotateY(180deg)}
+.memoryCard.matched{border-color:#5ce5aa;background:#175b4b;box-shadow:0 0 18px #5ce5aa44;animation:matchGlow .7s ease}
+.memoryCard.matched:before{opacity:0}.memoryCard.matched .face{opacity:1;transform:rotateY(180deg);background:linear-gradient(145deg,#24785c,#174c49)}
+@keyframes matchGlow{50%{box-shadow:0 0 25px #5ce5aa99;transform:scale(1.06)}}
+.memoryCard:disabled{opacity:1;cursor:default}
+.turnBadge{display:inline-block;padding:8px 12px;border-radius:30px;background:#273758;color:var(--blue);font-weight:800;font-size:12px}
+.turnBadge.bot{background:#493b60;color:#e0b9ff}.turnBadge.player{background:#1d5147;color:#7ff0c2}
+.tugArena{position:relative;overflow:hidden;border-radius:20px;padding:17px 12px 18px;background:radial-gradient(ellipse at center,#34466b,#111a32 72%);border:1px solid #ffffff18}
+.tugCharacters{display:flex;justify-content:space-between;align-items:end;min-height:112px;padding:0 4px}
+.tugPerson{text-align:center;width:38%;position:relative}.tugPerson .emoji{font-size:clamp(45px,13vw,70px);display:block;filter:drop-shadow(0 8px 5px #0006)}
+.tugPerson .name{font-size:12px;font-weight:900;color:var(--gold)}.tugPerson.bot .emoji{transform:scaleX(-1)}
+.tugPerson.pull .emoji{animation:pullPerson .35s ease-in-out}
+@keyframes pullPerson{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-8deg)}}
+.tugPerson.bot.pull .emoji{animation:pullBot .35s ease-in-out}
+@keyframes pullBot{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-7px) rotate(8deg)}}
+.ropeArea{height:68px;position:relative;margin:0 4px}
+.rope{position:absolute;left:4%;right:4%;top:30px;height:9px;border-radius:10px;background:repeating-linear-gradient(90deg,#d7a75e 0 12px,#f4d28b 12px 20px);box-shadow:0 3px 8px #0008,0 0 12px #e5b56a55}
+.rope:after{content:"";position:absolute;inset:2px 0;background:#fff4;border-radius:10px}
+.ropeMarker{position:absolute;top:9px;left:50%;transform:translateX(-50%);font-size:35px;z-index:2;transition:left .18s ease-out;filter:drop-shadow(0 3px 5px #0008)}
+.ropeCenter{position:absolute;left:50%;top:18px;height:35px;border-left:2px dashed #ffffff55}
+.tugLabels{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:5px}
+.tugPower{height:8px;background:#263451;border-radius:20px;overflow:hidden;margin:13px 0}
+.tugPower div{height:100%;width:50%;background:linear-gradient(90deg,#67d8ff,#ffd36e);transition:width .15s}
+.pullButton{width:100%;padding:22px 12px;border-radius:17px;background:linear-gradient(110deg,#328fba,#6554a6);font-size:20px;box-shadow:0 8px 22px #367dbb44;transition:transform .12s,filter .12s}
+.pullButton:active{transform:scale(.96);filter:brightness(1.2)}.pullButton:disabled{filter:grayscale(.6)}
+.tugHint{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+.winnerFlash{animation:winnerFlash .6s ease 2}@keyframes winnerFlash{50%{filter:brightness(1.8);transform:scale(1.02)}}
+.resultLine{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff12}
+.resultLine span:last-child{font-weight:800;color:var(--gold);text-align:right}
+.envelope{font-size:90px;text-align:center;cursor:pointer;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}#letter{white-space:pre-wrap;line-height:1.7;color:#ffe5a8}
+.adminGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#303e61;padding:12px 18px;border-radius:14px;z-index:20;display:none;max-width:90%;text-align:center;box-shadow:0 8px 25px #0008}
+footer{text-align:center;color:#737d9f;font-size:11px;margin-top:30px}
+@media(max-width:420px){.panel{padding:14px}.stat{padding:9px 4px}.stat strong{font-size:20px}.memory{gap:7px}.memoryCard{border-radius:11px}.adminGrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<div id="app">
+<header><div class="logo">❄ CHRISTMAS EDITION ❄</div><h1>English Battle</h1><div class="subtitle">Твоя битва английского языка</div></header>
+
+<section id="home" class="panel">
+<h2>🎄 Начинаем игру</h2>
+<label>Твой никнейм</label><input id="nickname" maxlength="18" placeholder="Например, Matvey">
+<label>Выбери свою группу</label><div class="groupGrid" id="groupButtons"></div>
+<button class="primary" onclick="startQuiz()">НАЧАТЬ БИТВУ</button>
+<div class="row"><button class="secondary" onclick="showAdminLogin()">⚙ Админ-панель</button><button class="secondary" onclick="showHistory()">📋 Результаты</button></div>
+</section>
+
+<section id="quiz" class="panel hidden">
+<div class="gameTitle">ENGLISH QUIZ</div>
+<div class="row"><div><b id="quizGroup"></b><small id="quizPlayer" style="display:block;color:var(--muted)"></small></div><div style="text-align:right"><b id="questionNumber">1 / 12</b></div></div>
+<div class="progress"><div id="quizProgress"></div></div>
+<div class="statgrid"><div class="stat"><strong id="playerPoints">0</strong><small>Твои баллы</small></div><div class="stat"><strong id="playerCorrect">0</strong><small>Верно</small></div><div class="stat"><strong id="botPoints">0</strong><small>Баллы бота</small></div></div>
+<div class="botline"><div class="botface">🦊</div><div><b>Friendly Fox</b><small id="botStatus">Думает над вопросом...</small></div></div>
+<div class="question" id="questionText"></div><div class="options" id="answerOptions"></div>
+<div class="feedback" id="quizFeedback"></div><button id="nextQuestion" class="primary hidden" onclick="nextQuestion()">СЛЕДУЮЩИЙ ВОПРОС →</button>
+</section>
+
+<section id="miniIntro" class="panel hidden">
+<div class="gameTitle">CHRISTMAS MINI-GAMES</div><h2 style="text-align:center">🏆 Время мини-игр!</h2>
+<p style="text-align:center;color:var(--muted)">Три отдельные игры. В каждой игрок и бот соревнуются до трёх побед.</p>
+<div class="statgrid"><div class="stat"><strong>1</strong><small>Крестики-нолики</small></div><div class="stat"><strong>2</strong><small>Мемори</small></div><div class="stat"><strong>3</strong><small>Канат</small></div></div>
+<button class="primary" onclick="startTtt()">НАЧАТЬ ИГРЫ</button>
+</section>
+
+<section id="tictactoe" class="panel hidden">
+<div class="gameTitle">GAME 1 / 3</div><h2 style="text-align:center">❌ Крестики-нолики ⭕</h2>
+<div class="botline"><div class="botface">🦉</div><div><b>Smart Owl</b><small id="tttStatus">Ты играешь за ❌</small></div></div>
+<div class="bigScore" id="tttScore">Ты 0 : 0 Бот</div>
+<div class="arena"><div class="board" id="tttBoard"></div><div class="feedback" id="tttFeedback" style="text-align:center"></div></div>
+<button class="primary hidden" id="tttNext" onclick="nextTttRound()">СЛЕДУЮЩИЙ РАУНД</button>
+</section>
+
+<section id="memoryGame" class="panel hidden">
+<div class="gameTitle">GAME 2 / 3</div><h2 style="text-align:center">🧠 Memory Cards</h2>
+<div class="botline"><div class="botface">🦊</div><div><b>Friendly Fox</b><small id="memoryStatus">Запоминай карточки!</small></div></div>
+<div class="bigScore" id="memoryScore">Ты 0 : 0 Бот</div>
+<div class="arena"><div class="memoryTop"><span id="memoryTurn" class="turnBadge player">ТВОЙ ХОД</span><span id="memoryPairs">Найдено пар: 0 / 6</span></div><div class="memory" id="memoryBoard"></div><div class="feedback" id="memoryFeedback" style="text-align:center"></div></div>
+<button class="primary hidden" id="memoryNext" onclick="nextMemoryRound()">СЛЕДУЮЩИЙ РАУНД</button>
+</section>
+
+<section id="tugGame" class="panel hidden">
+<div class="gameTitle">GAME 3 / 3</div><h2 style="text-align:center">💪 Перетягивание каната</h2>
+<div class="botline"><div class="botface">🐧</div><div><b>Quick Penguin</b><small id="tugStatus">Кто сильнее? Проверим!</small></div></div>
+<div class="bigScore" id="tugScore">Ты 0 : 0 Бот</div>
+<div class="tugArena" id="tugArena">
+<div class="tugCharacters"><div class="tugPerson" id="playerPerson"><span class="emoji">🧑‍🚀</span><span class="name">ТЫ</span></div><div class="tugPerson bot" id="botPerson"><span class="emoji">🐧</span><span class="name">БОТ</span></div></div>
+<div class="ropeArea"><div class="rope"></div><div class="ropeCenter"></div><div class="ropeMarker" id="ropeMarker">🪢</div></div>
+<div class="tugLabels"><span>ТВОЯ СТОРОНА</span><span>СТОРОНА БОТА</span></div>
+<div class="tugPower"><div id="tugPowerFill"></div></div>
+<button class="pullButton" id="pullButton" onclick="pullRope()">ТЯНИ КАНАТ! 💪</button>
+<div class="tugHint" id="tugHint">Нажимай несколько раз, чтобы перетянуть канат!</div><div class="feedback" id="tugFeedback" style="text-align:center"></div>
+</div>
+<button class="primary hidden" id="tugNext" onclick="nextTugRound()">СЛЕДУЮЩИЙ РАУНД</button>
+</section>
+
+<section id="finalResult" class="panel hidden">
+<div class="gameTitle">YOUR FINAL RESULT</div><h2 style="text-align:center">🏆 Битва завершена!</h2>
+<div class="statgrid"><div class="stat"><strong id="finalGrade">—</strong><small>Оценка / 12</small></div><div class="stat"><strong id="finalPoints">0</strong><small>Баллы</small></div><div class="stat"><strong id="finalPercent">0%</strong><small>Верных ответов</small></div></div>
+<div id="finalDetails"></div>
+<button class="primary" onclick="openEnvelope()">🎁 ОТКРЫТЬ КОНВЕРТ</button>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="location.reload()">НА ГЛАВНУЮ</button>
+</section>
+
+<section id="envelope" class="panel hidden">
+<div class="gameTitle">A LITTLE SURPRISE</div><h2 style="text-align:center">🎄 Новогодний конверт</h2>
+<div class="envelope" onclick="openLetter()">💌</div><p style="text-align:center;color:var(--muted)">Нажми на конверт.</p>
+<div id="letter" class="hidden panel">С Новым годом! 🎄
+
+Текст поздравления добавим позже, когда ты его пришлёшь.</div>
+<button class="secondary" style="width:100%" onclick="location.reload()">НА ГЛАВНУЮ</button>
+</section>
+
+<section id="adminLogin" class="panel hidden">
+<h2>🔐 Вход администратора</h2><label>Код доступа</label><input id="adminPin" type="password" inputmode="numeric" maxlength="6" placeholder="Введите код">
+<div class="groupGrid">
+<button class="secondary" onclick="pinAdd('1')">1</button><button class="secondary" onclick="pinAdd('2')">2</button><button class="secondary" onclick="pinAdd('3')">3</button>
+<button class="secondary" onclick="pinAdd('4')">4</button><button class="secondary" onclick="pinAdd('5')">5</button><button class="secondary" onclick="pinAdd('6')">6</button>
+<button class="secondary" onclick="pinAdd('7')">7</button><button class="secondary" onclick="pinAdd('8')">8</button><button class="secondary" onclick="pinAdd('9')">9</button>
+<button class="secondary" onclick="pinClear()">⌫</button><button class="secondary" onclick="pinAdd('0')">0</button><button class="secondary" onclick="adminLogin()">OK</button>
+</div><button class="secondary" style="width:100%;margin-top:12px" onclick="goHome()">НАЗАД</button>
+</section>
+
+<section id="admin" class="panel hidden">
+<h2>⚙ Панель администратора</h2><h3>Группы</h3><div id="adminGroups"></div>
+<h3>Общие настройки</h3>
+<div class="adminGrid">
+<div><label>Баллов за ответ</label><input id="cfgPoints" type="number"></div>
+<div><label>Бонус минимум</label><input id="cfgBonusMin" type="number"></div>
+<div><label>Бонус максимум</label><input id="cfgBonusMax" type="number"></div>
+<div><label>Процент для сдачи</label><input id="cfgPass" type="number"></div>
+<div><label>Общая точность бота, %</label><input id="cfgBot" type="number"></div>
+<div><label>Общая скорость бота, сек.</label><input id="cfgSpeed" type="number" step=".5"></div>
+</div>
+<button class="primary" onclick="saveSettings()">СОХРАНИТЬ НАСТРОЙКИ</button>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="showHistory()">📋 История результатов</button>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="testGame()">ПРОТЕСТИРОВАТЬ ИГРУ</button>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="goHome()">ВЫЙТИ</button>
+</section>
+
+<section id="history" class="panel hidden">
+<h2>📋 Результаты</h2><div id="historyList"></div>
+<div class="row"><button class="secondary" onclick="exportCSV()">Экспорт CSV</button><button class="danger" onclick="clearHistory()">Очистить</button></div>
+<button class="secondary" style="width:100%;margin-top:12px" onclick="goHome()">НАЗАД</button>
+</section>
+<footer>CHRISTMAS ENGLISH BATTLE · LOCAL VERSION</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const screens=["home","quiz","miniIntro","tictactoe","memoryGame","tugGame","finalResult","envelope","adminLogin","admin","history"];
+function show(id){screens.forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo(0,0)}
+let toastTimer;
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",2300)}
+for(let i=0;i<45;i++){let f=document.createElement("div");f.className="snowflake";f.textContent="❄";f.style.left=Math.random()*100+"%";f.style.animationDuration=(5+Math.random()*9)+"s";f.style.animationDelay=(-Math.random()*12)+"s";f.style.fontSize=(8+Math.random()*14)+"px";$("snow").appendChild(f)}
+
+const defaults={
+ points:10,bonusMin:0,bonusMax:5,pass:60,botAccuracy:75,botSpeed:3,
+ groups:[
+  {name:"Младшая",enabled:true,accuracy:90,speed:4},
+  {name:"Средняя",enabled:true,accuracy:78,speed:3},
+  {name:"Старшая",enabled:true,accuracy:68,speed:2.5}
+ ]
+};
+function readSettings(){
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem("ceb_settings")||"null")}catch(e){console.warn("Не удалось прочитать настройки:",e)}
+ const result={
+  points:clamp(saved?.points,1,100,defaults.points),
+  bonusMin:clamp(saved?.bonusMin,0,100,defaults.bonusMin),
+  bonusMax:clamp(saved?.bonusMax,0,100,defaults.bonusMax),
+  pass:clamp(saved?.pass,0,100,defaults.pass),
+  botAccuracy:clamp(saved?.botAccuracy,0,100,defaults.botAccuracy),
+  botSpeed:clamp(saved?.botSpeed,1,15,defaults.botSpeed),
+  groups:defaults.groups.map((base,i)=>{
+   const old=Array.isArray(saved?.groups)?saved.groups[i]:null;
+   return {
+    name:typeof old?.name==="string"&&old.name.trim()?old.name.trim():base.name,
+    enabled:typeof old?.enabled==="boolean"?old.enabled:base.enabled,
+    accuracy:clamp(old?.accuracy,0,100,base.accuracy),
+    speed:clamp(old?.speed,1,15,base.speed)
+   };
+  })
+ };
+ if(result.bonusMax<result.bonusMin)result.bonusMax=result.bonusMin;
+ try{localStorage.setItem("ceb_settings",JSON.stringify(result))}catch(e){console.warn("Не удалось сохранить настройки:",e)}
+ return result;
+}
+let settings=readSettings();
+function readHistory(){try{const h=JSON.parse(localStorage.getItem("ceb_history")||"[]");return Array.isArray(h)?h:[]}catch(e){return[]}}
+let history=readHistory();
+let selectedGroup=0,playerName="Игрок",quizIndex=0,playerScore=0,botScore=0,correctCount=0;
+let playerTimes=[],botTimes=[],questionStarted=0,answered=false,botDone=false,botTimer=null,quizQuestions=[];
+let isTest=false,quizRoundToken=0,botChoice=0;
+
+const questions=[
+[
+["Choose the correct word: I ___ happy.","am","is","are",0],
+["What is the plural of 'cat'?","cats","cates","cat's",0],
+["Choose: She ___ a dog.","has","have","having",0],
+["Translate 'apple'.","яблоко","груша","слива",0],
+["Choose the correct article: ___ orange.","an","a","the",0],
+["What is the opposite of 'big'?","small","tall","long",0],
+["Choose: They ___ friends.","are","is","am",0],
+["Complete: I can ___.","swim","swims","swimming",0],
+["What is 'птица' in English?","bird","fish","horse",0],
+["Choose: He ___ football every day.","plays","play","playing",0],
+["What is the plural of 'box'?","boxes","boxs","boxies",0],
+["Choose: Yesterday I ___ at home.","was","am","are",0]
+],
+[
+["Choose: She ___ to school every day.","goes","go","going",0],
+["Complete: I have lived here ___ 2020.","since","for","from",0],
+["Choose the past form of 'buy'.","bought","buyed","buys",0],
+["If it rains, we ___ at home.","will stay","stayed","stays",0],
+["Choose: There isn't ___ milk.","any","some","many",0],
+["Find the correct sentence.","He doesn't like tea.","He don't like tea.","He not likes tea.",0],
+["Choose: This book is ___ than that one.","more interesting","interestinger","most interesting",0],
+["Complete: I am interested ___ music.","in","on","at",0],
+["Choose the correct question.","Have you ever been to London?","Did you ever been to London?","Have you ever be to London?",0],
+["What does 'careful' mean?","осторожный","шумный","голодный",0],
+["Choose: When I arrived, they ___ dinner.","were having","have","are having",0],
+["Complete: You ___ wear a seat belt.","must","might to","can to",0]
+],
+[
+["Choose: If I ___ more time, I would travel.","had","have","will have",0],
+["Complete: By next year, she ___ here for a decade.","will have worked","works","has working",0],
+["Choose the passive form: The book ___ in 1998.","was published","published","has publish",0],
+["Which word means 'to make something less severe'?","alleviate","accelerate","allocate",0],
+["Choose: I wish I ___ harder for the exam.","had studied","study","will study",0],
+["Complete: Despite ___ tired, he continued.","being","be","was",0],
+["Choose reported speech: He said he ___ busy.","was","is","will",0],
+["What does 'ambiguous' mean?","having more than one possible meaning","very easy to understand","completely false",0],
+["Choose: Neither of the answers ___ correct.","is","be","being",0],
+["Complete: Had I known, I ___ earlier.","would have come","will come","came",0],
+["Choose the correct collocation.","draw a conclusion","make a conclusion","do a conclusion",0],
+["Complete: The proposal was rejected, ___ surprised nobody.","which","what","who",0]
+]
+];
+
+function renderGroups(){
+ $("groupButtons").innerHTML="";
+ settings.groups.forEach((g,i)=>{
+  let b=document.createElement("button");
+  b.className="groupBtn"+(selectedGroup===i?" active":"");
+  b.textContent=g.name;b.disabled=!g.enabled;
+  b.onclick=()=>{selectedGroup=i;renderGroups()};
+  $("groupButtons").appendChild(b);
+ });
+}
+renderGroups();
+
+function startQuiz(){
+ if(!settings.groups[selectedGroup]?.enabled){toast("Эта группа отключена.");return}
+ playerName=$("nickname").value.trim()||"Игрок";
+ quizQuestions=questions[selectedGroup].map(q=>[...q]);
+ quizIndex=0;playerScore=0;botScore=0;correctCount=0;playerTimes=[];botTimes=[];
+ quizRoundToken++;
+ $("quizGroup").textContent=settings.groups[selectedGroup].name;
+ $("quizPlayer").textContent=playerName;
+ show("quiz");renderQuestion();
+}
+function renderQuestion(){
+ answered=false;botDone=false;clearTimeout(botTimer);
+ const q=quizQuestions[quizIndex];
+ $("questionNumber").textContent=(quizIndex+1)+" / "+quizQuestions.length;
+ $("quizProgress").style.width=(quizIndex/quizQuestions.length*100)+"%";
+ $("playerPoints").textContent=playerScore;$("playerCorrect").textContent=correctCount;$("botPoints").textContent=botScore;
+ $("questionText").textContent=q[0];$("quizFeedback").textContent="";
+ $("nextQuestion").classList.add("hidden");$("botStatus").textContent="Думает и выбирает ответ...";
+ const choices=[q[1],q[2],q[3]].map((v,i)=>({v,originalIndex:i,correct:i===q[4]}));
+ for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]]}
+ $("answerOptions").innerHTML="";
+ choices.forEach(c=>{
+  let b=document.createElement("button");b.className="option";b.textContent=c.v;
+  b.dataset.correct=String(c.correct);
+  b.onclick=()=>answerQuestion(c.correct,b);
+  $("answerOptions").appendChild(b);
+ });
+ questionStarted=Date.now();
+ const group=settings.groups[selectedGroup];
+ const delay=Math.max(900,Number(group.speed)*1000*(.75+Math.random()*.6));
+ const token=quizRoundToken;
+ botTimer=setTimeout(()=>{if(token===quizRoundToken)botAnswer()},delay);
+}
+function answerQuestion(correct,button){
+ if(answered)return;
+ answered=true;
+ playerTimes.push((Date.now()-questionStarted)/1000);
+ [...$("answerOptions").children].forEach(b=>b.disabled=true);
+ const q=quizQuestions[quizIndex];
+ if(correct){
+  correctCount++;
+  const min=Number(settings.bonusMin),max=Number(settings.bonusMax);
+  const bonus=Math.floor(min+Math.random()*(max-min+1));
+  const earned=Number(settings.points)+Math.max(0,bonus);
+  playerScore+=earned;button.classList.add("correct");
+  $("quizFeedback").textContent="Правильно! +"+earned+" баллов 🎉";
+ }else{
+  button.classList.add("wrong");
+  [...$("answerOptions").children].forEach(b=>{if(b.textContent===q[q[4]+1])b.classList.add("correct")});
+  $("quizFeedback").textContent="Правильный ответ: "+q[q[4]+1];
+ }
+ if(!botDone)$("botStatus").textContent="Ты ответил. Бот завершает выбор...";
+ finishQuestionIfReady();
+}
+function botAnswer(){
+ if(botDone)return;
+ botDone=true;
+ const q=quizQuestions[quizIndex];
+ const accuracy=clamp(settings.groups[selectedGroup].accuracy,0,100,75);
+ const shouldBeCorrect=Math.random()*100<accuracy;
+ const correctIndex=q[4];
+ let selectedIndex=correctIndex;
+ if(!shouldBeCorrect){
+  const wrongIndexes=[0,1,2].filter(i=>i!==correctIndex);
+  selectedIndex=wrongIndexes[Math.floor(Math.random()*wrongIndexes.length)];
+ }
+ botChoice=selectedIndex;
+ if(selectedIndex===correctIndex)botScore+=Number(settings.points);
+ botTimes.push((Date.now()-questionStarted)/1000);
+ if(!answered)$("botStatus").textContent="Бот сделал выбор. Ждёт твоего ответа...";
+ finishQuestionIfReady();
+}
+function finishQuestionIfReady(){
+ if(!answered||!botDone)return;
+ const q=quizQuestions[quizIndex];
+ const chosenText=q[botChoice+1];
+ const chosenButton=[...$("answerOptions").children].find(b=>b.textContent===chosenText);
+ if(chosenButton)chosenButton.classList.add(botChoice===q[4]?"correct":"wrong");
+ $("botStatus").textContent=botChoice===q[4]
+  ?"Бот выбрал «"+chosenText+"» — правильно!"
+  :"Бот выбрал «"+chosenText+"» — ошибся.";
+ $("playerPoints").textContent=playerScore;$("botPoints").textContent=botScore;
+ $("nextQuestion").classList.remove("hidden");
+ const pt=playerTimes.length?playerTimes[playerTimes.length-1]:0;
+ const bt=botTimes.length?botTimes[botTimes.length-1]:0;
+ $("quizFeedback").textContent+=" | Твоё время: "+pt.toFixed(1)+" сек. · Бот: "+bt.toFixed(1)+" сек.";
+}
+function nextQuestion(){
+ if(!answered||!botDone)return;
+ quizIndex++;
+ if(quizIndex>=quizQuestions.length){$("quizProgress").style.width="100%";show("miniIntro");return}
+ renderQuestion();
+}
+
+/* TIC TAC TOE */
+let tttBoard=[],tttWins=[0,0],tttBusy=false,tttRoundDone=false,tttTimer=null;
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]];
+function updateScore(id,a,b){$(id).textContent="Ты "+a+" : "+b+" Бот"}
+function startTtt(){clearTimeout(tttTimer);show("tictactoe");tttWins=[0,0];tttNewRound()}
+function tttNewRound(){
+ clearTimeout(tttTimer);tttBoard=Array(9).fill("");tttBusy=false;tttRoundDone=false;
+ $("tttFeedback").textContent="Твой ход — ты ❌";$("tttStatus").textContent="Ты играешь за ❌";
+ $("tttNext").classList.add("hidden");updateScore("tttScore",...tttWins);drawTtt();
+}
+function drawTtt(){
+ $("tttBoard").innerHTML="";
+ tttBoard.forEach((v,i)=>{
+  let b=document.createElement("button");b.className="cell";b.textContent=v;
+  b.disabled=!!v||tttBusy||tttRoundDone;b.onclick=()=>tttPlayerMove(i);
+  $("tttBoard").appendChild(b);
+ });
+}
+function tttWinner(board){
+ for(const l of lines){const [a,b,c]=l;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a]}
+ return board.every(Boolean)?"draw":null;
+}
+function winningMove(mark){
+ for(let i=0;i<9;i++)if(!tttBoard[i]){let copy=[...tttBoard];copy[i]=mark;if(tttWinner(copy)===mark)return i}
+ return -1;
+}
+function tttPlayerMove(i){
+ if(tttBusy||tttRoundDone||tttBoard[i])return;
+ tttBoard[i]="❌";drawTtt();
+ let result=tttWinner(tttBoard);if(result){finishTttRound(result);return}
+ tttBusy=true;$("tttStatus").textContent="Бот думает...";
+ tttTimer=setTimeout(()=>{
+  if(tttRoundDone)return;
+  let move=winningMove("⭕");
+  if(move<0)move=winningMove("❌");
+  if(move<0&&!tttBoard[4])move=4;
+  if(move<0){const free=[0,2,6,8].filter(i=>!tttBoard[i]);if(free.length)move=free[Math.floor(Math.random()*free.length)]}
+  if(move<0){const free=tttBoard.map((v,i)=>v?null:i).filter(v=>v!==null);if(free.length)move=free[Math.floor(Math.random()*free.length)]}
+  if(move!==undefined&&move>=0)tttBoard[move]="⭕";
+  tttBusy=false;drawTtt();$("tttStatus").textContent="Твой ход — ты ❌";
+  result=tttWinner(tttBoard);if(result)finishTttRound(result);
+ },650);
+}
+function finishTttRound(winner){
+ if(tttRoundDone)return;
+ tttRoundDone=true;clearTimeout(tttTimer);
+ if(winner==="❌"){tttWins[0]++;$("tttFeedback").textContent="Ты выиграл раунд! 🎉"}
+ else if(winner==="⭕"){tttWins[1]++;$("tttFeedback").textContent="Бот выиграл раунд."}
+ else $("tttFeedback").textContent="Ничья! Раунд не засчитан.";
+ updateScore("tttScore",...tttWins);drawTtt();
+ $("tttNext").textContent=(tttWins[0]>=3||tttWins[1]>=3)?"ПЕРЕЙТИ К МЕМОРИ →":"СЛЕДУЮЩИЙ РАУНД";
+ $("tttNext").classList.remove("hidden");
+}
+function nextTttRound(){if(tttWins[0]>=3||tttWins[1]>=3)startMemory();else tttNewRound()}
+
+/* MEMORY CARDS: строго два выбора, потом передача хода */
+const memoryIcons=["🎄","🎁","⭐","⛄","🔔","🧦"];
+let memDeck=[],memOpen=[],memMatched=[],memTurn="player",memBusy=false;
+let memWins=[0,0],memPairs=[0,0],memKnown={},memRoundFinished=false,memTimer=null,memTurnId=0;
+function startMemory(){clearTimeout(memTimer);show("memoryGame");memWins=[0,0];memoryNewRound()}
+function memoryNewRound(){
+ clearTimeout(memTimer);memTurnId++;
+ memDeck=[...memoryIcons,...memoryIcons];
+ for(let i=memDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[memDeck[i],memDeck[j]]=[memDeck[j],memDeck[i]]}
+ memOpen=[];memMatched=[];memTurn="player";memBusy=false;memPairs=[0,0];memKnown={};memRoundFinished=false;
+ $("memoryNext").classList.add("hidden");
+ $("memoryFeedback").textContent="Открой две карточки. Затем ход перейдёт боту.";
+ updateScore("memoryScore",...memWins);drawMemory();
+}
+function drawMemory(){
+ $("memoryBoard").innerHTML="";
+ memDeck.forEach((v,i)=>{
+  const b=document.createElement("button");b.className="memoryCard";
+  const visible=memOpen.includes(i)||memMatched.includes(i);
+  const face=document.createElement("span");face.className="face";face.textContent=v;b.appendChild(face);
+  if(visible)b.classList.add("open");
+  if(memMatched.includes(i))b.classList.add("matched");
+  b.disabled=memBusy||memTurn!=="player"||visible||memRoundFinished;
+  b.onclick=()=>memoryPlayerPick(i);
+  $("memoryBoard").appendChild(b);
+ });
+ $("memoryTurn").textContent=memTurn==="player"?"ТВОЙ ХОД":"ХОД БОТА";
+ $("memoryTurn").className="turnBadge "+(memTurn==="player"?"player":"bot");
+ $("memoryStatus").textContent=memTurn==="player"?"Выбирай две карточки.":"Бот вспоминает расположение карточек...";
+ $("memoryPairs").textContent="Найдено пар: "+(memMatched.length/2)+" / 6";
+}
+function memoryPlayerPick(i){
+ if(memTurn!=="player"||memBusy||memRoundFinished||memOpen.includes(i)||memMatched.includes(i)||memOpen.length>=2)return;
+ memOpen.push(i);memKnown[i]=memDeck[i];drawMemory();
+ if(memOpen.length===2)resolveMemoryTurn("player");
+}
+function resolveMemoryTurn(who){
+ if(memBusy||memOpen.length!==2||memRoundFinished)return;
+ memBusy=true;drawMemory();
+ const [a,b]=memOpen;
+ const matched=memDeck[a]===memDeck[b];
+ const thisTurn=memTurnId;
+ memTimer=setTimeout(()=>{
+  if(thisTurn!==memTurnId||memRoundFinished)return;
+  if(matched){
+   memMatched.push(a,b);memPairs[who==="player"?0:1]++;
+   $("memoryFeedback").textContent=who==="player"?"Ты нашёл пару! 🎉":"Бот нашёл пару!";
+  }else{
+   $("memoryFeedback").textContent=who==="player"?"Пары нет. Теперь ходит бот.":"Бот не нашёл пару. Теперь твой ход.";
+  }
+  memOpen=[];memBusy=false;
+  if(memMatched.length===memDeck.length){drawMemory();memoryFinishRound();return}
+  // Передача хода происходит ровно один раз после двух открытых карт.
+  memTurn=who==="player"?"bot":"player";
+  drawMemory();
+  if(memTurn==="bot")memTimer=setTimeout(botMemoryTurn,700);
+ },850);
+}
+function botMemoryTurn(){
+ if(memTurn!=="bot"||memBusy||memRoundFinished)return;
+ const thisTurn=memTurnId;
+ memBusy=true;drawMemory();
+ memTimer=setTimeout(()=>{
+  if(thisTurn!==memTurnId||memTurn!=="bot"||memRoundFinished)return;
+  const available=memDeck.map((v,i)=>i).filter(i=>!memMatched.includes(i));
+  if(available.length<2){memBusy=false;memTurn="player";drawMemory();return}
+  let first=-1,second=-1;
+  const seen={};
+  available.forEach(i=>{if(memKnown[i]){(seen[memKnown[i]]??=[]).push(i)}});
+  const rememberedPair=Object.values(seen).find(arr=>arr.length>=2);
+  if(rememberedPair){first=rememberedPair[0];second=rememberedPair[1]}
+  else{
+   first=available[Math.floor(Math.random()*available.length)];
+   const candidates=available.filter(i=>i!==first);
+   const knownMatch=candidates.find(i=>memKnown[i]===memDeck[first]);
+   second=knownMatch!==undefined?knownMatch:candidates[Math.floor(Math.random()*candidates.length)];
+  }
+  if(first<0||second<0||first===second){memBusy=false;memTurn="player";drawMemory();return}
+  memOpen=[first];memKnown[first]=memDeck[first];memBusy=false;drawMemory();
+  memTimer=setTimeout(()=>{
+   if(thisTurn!==memTurnId||memTurn!=="bot"||memRoundFinished)return;
+   memOpen.push(second);memKnown[second]=memDeck[second];drawMemory();
+   // resolveMemoryTurn itself handles the delay and passes control back.
+   resolveMemoryTurn("bot");
+  },650);
+ },650);
+}
+function memoryFinishRound(){
+ if(memRoundFinished)return;
+ memRoundFinished=true;memBusy=true;clearTimeout(memTimer);
+ if(memPairs[0]>memPairs[1]){memWins[0]++;$("memoryFeedback").textContent="Ты собрал больше пар и выиграл раунд! 🎉"}
+ else if(memPairs[1]>memPairs[0]){memWins[1]++;$("memoryFeedback").textContent="Бот собрал больше пар и выиграл раунд."}
+ else $("memoryFeedback").textContent="Ничья по парам! Раунд переигрывается.";
+ updateScore("memoryScore",...memWins);
+ $("memoryNext").textContent=(memWins[0]>=3||memWins[1]>=3)?"ПЕРЕЙТИ К КАНАТУ →":"СЛЕДУЮЩИЙ РАУНД";
+ $("memoryNext").classList.remove("hidden");
+}
+function nextMemoryRound(){if(memWins[0]>=3||memWins[1]>=3)startTugGame();else memoryNewRound()}
+
+/* TUG OF WAR */
+let tugWins=[0,0],tugPosition=50,tugTimer=null,tugRunning=false,tugRoundDone=false;
+function startTugGame(){clearInterval(tugTimer);show("tugGame");tugWins=[0,0];tugNewRound()}
+function tugNewRound(){
+ clearInterval(tugTimer);tugPosition=50;tugRunning=true;tugRoundDone=false;
+ $("pullButton").disabled=false;$("tugNext").classList.add("hidden");
+ $("tugFeedback").textContent="Нажимай на кнопку! Бот тоже будет тянуть.";
+ $("tugHint").textContent="Твои нажатия двигают канат влево. Бот тянет вправо.";
+ updateScore("tugScore",...tugWins);drawTug();
+ tugTimer=setInterval(()=>{
+  if(!tugRunning||tugRoundDone)return;
+  tugPosition+=1.1+Math.random()*1.7;
+  $("botPerson").classList.add("pull");
+  setTimeout(()=>$("botPerson").classList.remove("pull"),350);
+  drawTug();if(tugPosition>=100)finishTugRound("bot");
+ },500);
+}
+function drawTug(){
+ const pos=Math.max(0,Math.min(100,tugPosition));
+ $("ropeMarker").style.left=pos+"%";$("tugPowerFill").style.width=pos+"%";
+}
+function pullRope(){
+ if(!tugRunning||tugRoundDone)return;
+ tugPosition-=4.7+Math.random()*1.7;
+ $("playerPerson").classList.add("pull");
+ setTimeout(()=>$("playerPerson").classList.remove("pull"),350);
+ drawTug();if(tugPosition<=0)finishTugRound("player");
+}
+function finishTugRound(winner){
+ if(tugRoundDone)return;
+ tugRoundDone=true;tugRunning=false;clearInterval(tugTimer);
+ $("pullButton").disabled=true;$("tugArena").classList.add("winnerFlash");
+ setTimeout(()=>$("tugArena").classList.remove("winnerFlash"),1200);
+ if(winner==="player"){tugWins[0]++;$("tugFeedback").textContent="🎉 Ты перетянул канат! Победа!"}
+ else{tugWins[1]++;$("tugFeedback").textContent="🐧 Бот оказался сильнее в этом раунде!"}
+ updateScore("tugScore",...tugWins);
+ $("tugNext").textContent=(tugWins[0]>=3||tugWins[1]>=3)?"ЗАВЕРШИТЬ БИТВУ":"СЛЕДУЮЩИЙ РАУНД";
+ $("tugNext").classList.remove("hidden");
+}
+function nextTugRound(){if(tugWins[0]>=3||tugWins[1]>=3)showFinalResult();else tugNewRound()}
+
+/* RESULTS */
+function showFinalResult(){
+ clearInterval(tugTimer);clearTimeout(botTimer);clearTimeout(memTimer);
+ const percent=quizQuestions.length?Math.round(correctCount/quizQuestions.length*100):0;
+ const grade=Math.max(1,Math.min(12,Math.round(percent/100*12)));
+ const passed=percent>=Number(settings.pass);
+ const pAvg=playerTimes.length?playerTimes.reduce((a,b)=>a+b,0)/playerTimes.length:0;
+ const bAvg=botTimes.length?botTimes.reduce((a,b)=>a+b,0)/botTimes.length:0;
+ $("finalGrade").textContent=grade;$("finalPoints").textContent=playerScore;$("finalPercent").textContent=percent+"%";
+ $("finalDetails").innerHTML=`
+ <div class="resultLine"><span>Игрок</span><span>${escapeHTML(playerName)}</span></div>
+ <div class="resultLine"><span>Группа</span><span>${escapeHTML(settings.groups[selectedGroup].name)}</span></div>
+ <div class="resultLine"><span>Правильные ответы</span><span>${correctCount} из ${quizQuestions.length}</span></div>
+ <div class="resultLine"><span>Баллы бота</span><span>${botScore}</span></div>
+ <div class="resultLine"><span>Среднее время игрока</span><span>${pAvg.toFixed(1)} сек.</span></div>
+ <div class="resultLine"><span>Среднее время бота</span><span>${bAvg.toFixed(1)} сек.</span></div>
+ <div class="resultLine"><span>Результат</span><span>${passed?"Зачёт ✅":"Нужно повторить 📚"}</span></div>`;
+ if(!isTest){
+  history.unshift({date:new Date().toLocaleString("uk-UA"),name:playerName,group:settings.groups[selectedGroup].name,grade,points:playerScore,correct:correctCount,percent,botScore,passed});
+  history=history.slice(0,100);
+  try{localStorage.setItem("ceb_history",JSON.stringify(history))}catch(e){toast("Не удалось сохранить историю на устройстве.")}
+ }
+ isTest=false;show("finalResult");
+}
+function openEnvelope(){show("envelope")}
+function openLetter(){$("letter").classList.remove("hidden")}
+
+/* ADMIN */
+function showAdminLogin(){show("adminLogin");$("adminPin").value=""}
+function pinAdd(n){if($("adminPin").value.length<6)$("adminPin").value+=n}
+function pinClear(){$("adminPin").value=$("adminPin").value.slice(0,-1)}
+function adminLogin(){if($("adminPin").value==="110815"){loadAdmin();show("admin")}else toast("Неверный код доступа.")}
+function loadAdmin(){
+ $("cfgPoints").value=settings.points;$("cfgBonusMin").value=settings.bonusMin;$("cfgBonusMax").value=settings.bonusMax;
+ $("cfgPass").value=settings.pass;$("cfgBot").value=settings.botAccuracy;$("cfgSpeed").value=settings.botSpeed;
+ $("adminGroups").innerHTML="";
+ settings.groups.forEach((g,i)=>{
+  const div=document.createElement("div");div.className="panel";
+  div.innerHTML=`<label>Название группы ${i+1}</label><input id="gname${i}" value="${escapeAttr(g.name)}">
+  <label><input id="genabled${i}" type="checkbox" ${g.enabled?"checked":""} style="width:auto"> Группа включена</label>
+  <div class="adminGrid"><div><label>Точность бота, %</label><input id="gaccuracy${i}" type="number" min="0" max="100" value="${g.accuracy}"></div>
+  <div><label>Скорость бота, сек.</label><input id="gspeed${i}" type="number" min="1" max="15" step=".5" value="${g.speed}"></div></div>`;
+  $("adminGroups").appendChild(div);
+ });
+}
+function saveSettings(){
+ settings.points=clamp($("cfgPoints").value,1,100,10);
+ settings.bonusMin=clamp($("cfgBonusMin").value,0,100,0);
+ settings.bonusMax=clamp($("cfgBonusMax").value,0,100,5);
+ if(settings.bonusMax<settings.bonusMin)settings.bonusMax=settings.bonusMin;
+ settings.pass=clamp($("cfgPass").value,0,100,60);
+ settings.botAccuracy=clamp($("cfgBot").value,0,100,75);
+ settings.botSpeed=clamp($("cfgSpeed").value,1,15,3);
+ settings.groups.forEach((g,i)=>{
+  g.name=$("gname"+i).value.trim()||g.name;
+  g.enabled=$("genabled"+i).checked;
+  g.accuracy=clamp($("gaccuracy"+i).value,0,100,g.accuracy);
+  g.speed=clamp($("gspeed"+i).value,1,15,g.speed);
+ });
+ try{localStorage.setItem("ceb_settings",JSON.stringify(settings))}
+ catch(e){toast("Не удалось сохранить настройки.");return}
+ renderGroups();loadAdmin();toast("Настройки сохранены!");
+}
+function clamp(v,min,max,fallback){
+ const n=Number(v);
+ return v===null||v===undefined||v===""||!Number.isFinite(n)
+  ?fallback:Math.max(min,Math.min(max,n));
+}
+function testGame(){isTest=true;startQuiz()}
+function showHistory(){
+ $("historyList").innerHTML=history.length?history.map((r,i)=>`<div class="panel"><b>${i+1}. ${escapeHTML(r.name)}</b>
+ <div class="resultLine"><span>${escapeHTML(r.group)}</span><span>${r.grade}/12 · ${r.points} баллов</span></div>
+ <div class="resultLine"><span>${escapeHTML(r.date)}</span><span>${r.percent}%</span></div></div>`).join(""):"<p style='color:var(--muted)'>Пока нет результатов.</p>";
+ show("history");
+}
+function exportCSV(){
+ if(!history.length){toast("История пока пустая.");return}
+ const rows=[["Дата","Игрок","Группа","Оценка","Баллы","Верно","Процент","Баллы бота","Зачёт"],...history.map(r=>[r.date,r.name,r.group,r.grade,r.points,r.correct,r.percent,r.botScore,r.passed?"Да":"Нет"])];
+ const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");
+ a.href=url;a.download="english-battle-results.csv";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function clearHistory(){
+ if(!confirm("Очистить историю?"))return;
+ history=[];localStorage.setItem("ceb_history","[]");showHistory();
+}
+function goHome(){clearInterval(tugTimer);clearTimeout(botTimer);clearTimeout(memTimer);clearTimeout(tttTimer);show("home");renderGroups()}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(s){return escapeHTML(s)}
+</script>
+</body>
+</html>
